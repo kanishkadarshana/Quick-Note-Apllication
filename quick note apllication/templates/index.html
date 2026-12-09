@@ -1,0 +1,860 @@
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Revision Diary</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9f7f7;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 { color: #2563eb; }
+
+        textarea {
+            width: 80%;
+            height: 120px;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        select, input {
+            padding: 10px;
+            margin: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 16px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+        }
+
+        .note {
+            background: white;
+            padding: 15px;
+            margin: 15px auto;
+            width: 80%;
+            border-radius: 8px;
+            text-align: left;
+            box-shadow: 0 2px 5px #ddd;
+            overflow-wrap: anywhere;
+        }
+
+        .delete-btn { background: #dc2626; }
+        .edit-btn { background: #16a34a; }
+        .fav-btn { background: #eab308; color: black; }
+        .pin-btn { background: #7c3aed; }
+        .complete-btn { background: #0891b2; }
+
+        .dashboard {
+            width: 85%;
+            margin: 25px auto;
+        }
+
+        .dashboard h2 {
+            color: #334155;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px 10px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #00000012;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-card h3 {
+            font-size: 28px;
+            color: #2563eb;
+            margin: 5px;
+        }
+
+        .stat-card p {
+            color: #64748b;
+            font-weight: bold;
+            margin: 8px 0 0;
+        }
+
+        .stat-card:nth-child(2) h3 { color: #16a34a; }
+        .stat-card:nth-child(3) h3 { color: #9333ea; }
+        .stat-card:nth-child(4) h3 { color: #ea580c; }
+        .stat-card:nth-child(5) h3 { color: #0891b2; }
+        .stat-card:nth-child(6) h3 { color: #d97706; }
+
+        .progress-section {
+            width: 85%;
+            margin: 30px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px #ddd;
+            text-align: left;
+        }
+
+        .progress-row {
+            margin: 18px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 7px;
+            color: #334155;
+            font-weight: bold;
+        }
+
+        .progress-track {
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #2563eb;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        .word-count {
+            width: 80%;
+            margin: 5px auto 15px;
+            text-align: right;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .note small {
+            display: block;
+            color: #64748b;
+            margin: 8px 0;
+        }
+
+        .note-actions {
+            margin-top: 10px;
+        }
+
+        .completed-note {
+            border-left: 5px solid #16a34a;
+        }
+
+        .pinned-note {
+            border-top: 4px solid #7c3aed;
+        }
+
+        .reminder {
+            color: #b45309 !important;
+            font-weight: bold;
+        }
+
+        .history {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .history summary {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .download-area {
+            margin: 20px;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard, .progress-section {
+                width: 95%;
+            }
+
+            textarea, .note, .word-count {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>My Smart Revision Diary</h1>
+
+    <h3>Select Subject</h3>
+
+    <select id="subject">
+        <option value="DBMS">DBMS</option>
+        <option value="Python">Python</option>
+        <option value="Mathematics">Mathematics</option>
+        <option value="Digital Communication">Digital Communication</option>
+        <option value="Other">Other</option>
+    </select>
+
+    <h3>Write Your Note</h3>
+
+    <textarea id="noteInput"
+        placeholder="Write your revision note here..."></textarea>
+
+    <div class="word-count">
+        Word count: <span id="wordCount">0</span>
+    </div>
+
+    <h3>⏰ Set Revision Reminder</h3>
+
+    <input type="datetime-local" id="reminderInput">
+
+    <br>
+
+    <button onclick="saveNote()" id="saveButton">Save Note</button>
+    <button onclick="cancelEdit()" id="cancelButton" hidden>Cancel Edit</button>
+
+    <p id="message"></p>
+
+    <hr>
+
+    <h2>My Revision Notes</h2>
+
+    <div class="dashboard">
+
+        <h2>📊 My Study Dashboard</h2>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <h3 id="totalNotes">0</h3>
+                <p>Total Notes</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="dbmsNotes">0</h3>
+                <p>DBMS</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="pythonNotes">0</h3>
+                <p>Python</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="mathNotes">0</h3>
+                <p>Mathematics</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="dcNotes">0</h3>
+                <p>Digital Communication</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="favNotes">0</h3>
+                <p>Favourite ⭐</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Subject-wise Progress -->
+
+    <div class="progress-section">
+        <h2>📚 Subject-wise Progress</h2>
+        <div id="progressList"></div>
+    </div>
+
+    <!-- Search and Filters -->
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search your notes..."
+        oninput="loadNotes()">
+
+    <select id="filterSubject" onchange="loadNotes()">
+        <option value="All">All Subjects</option>
+        <option value="DBMS">DBMS</option>
+        <option value="Python">Python</option>
+        <option value="Mathematics">Mathematics</option>
+        <option value="Digital Communication">Digital Communication</option>
+        <option value="Other">Other</option>
+    </select>
+
+    <select id="favoriteFilter" onchange="loadNotes()">
+        <option value="All">All Notes</option>
+        <option value="Favorites">Favourite Notes ⭐</option>
+    </select>
+
+    <div class="download-area">
+        <button onclick="downloadNotes()">📥 Download All Notes</button>
+    </div>
+
+    <div id="notesList"></div>
+
+    <script>
+        let editingId = null;
+        let notifiedReminders = new Set();
+
+        const subjects = [
+            "DBMS",
+            "Python",
+            "Mathematics",
+            "Digital Communication",
+            "Other"
+        ];
+
+        // Word Counter
+
+        document.getElementById("noteInput").addEventListener("input", function () {
+            const text = this.value.trim();
+            const count = text ? text.split(/\s+/).length : 0;
+            document.getElementById("wordCount").textContent = count;
+        });
+
+
+        // Save or Update Note
+
+        async function saveNote() {
+            const note = document.getElementById("noteInput").value.trim();
+            const subject = document.getElementById("subject").value;
+            const reminder = document.getElementById("reminderInput").value;
+
+            if (!note) {
+                document.getElementById("message").textContent =
+                    "Note cannot be empty!";
+                return;
+            }
+
+            if (reminder && new Date(reminder).getTime() <= Date.now()) {
+                document.getElementById("message").textContent =
+                    "Please select a future reminder date and time.";
+                return;
+            }
+
+            const url = editingId ? `/notes/${editingId}` : "/notes";
+            const method = editingId ? "PUT" : "POST";
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        text: note,
+                        subject: subject,
+                        reminder_at: reminder
+                    })
+                });
+
+                const result = await response.json();
+
+                document.getElementById("message").textContent =
+                    result.message || result.error;
+
+                if (response.ok) {
+                    cancelEdit();
+                    loadNotes();
+                }
+
+            } catch (error) {
+                document.getElementById("message").textContent =
+                    "Something went wrong!";
+            }
+        }
+
+
+        // Load Notes and Update Dashboard
+
+        async function loadNotes() {
+            try {
+                const response = await fetch("/notes");
+
+                if (!response.ok) {
+                    throw new Error("Could not load notes");
+                }
+
+                const notes = await response.json();
+
+                updateDashboard(notes);
+                updateProgress(notes);
+
+                const searchText =
+                    document.getElementById("searchInput").value.toLowerCase();
+
+                const selectedSubject =
+                    document.getElementById("filterSubject").value;
+
+                const favoriteFilter =
+                    document.getElementById("favoriteFilter").value;
+
+                const notesList = document.getElementById("notesList");
+                notesList.innerHTML = "";
+
+                const filteredNotes = notes.filter(note => {
+                    const matchesSearch =
+                        note.text.toLowerCase().includes(searchText);
+
+                    const matchesSubject =
+                        selectedSubject === "All" ||
+                        (note.subject || "Other") === selectedSubject;
+
+                    const matchesFavorite =
+                        favoriteFilter === "All" ||
+                        note.is_favorite === 1;
+
+                    return matchesSearch && matchesSubject && matchesFavorite;
+                });
+
+                if (filteredNotes.length === 0) {
+                    notesList.textContent = "No notes found.";
+                    return;
+                }
+
+                filteredNotes.forEach(note => {
+                    const div = document.createElement("div");
+                    div.className = "note";
+
+                    if (note.is_pinned === 1) {
+                        div.classList.add("pinned-note");
+                    }
+
+                    if (note.is_completed === 1) {
+                        div.classList.add("completed-note");
+                    }
+
+                    const heading = document.createElement("h3");
+                    heading.textContent =
+                        (note.is_pinned === 1 ? "📌 " : "") +
+                        (note.subject || "Other");
+
+                    const content = document.createElement("p");
+                    content.textContent = note.text;
+
+                    const date = document.createElement("small");
+                    date.textContent = "Created: " + note.created_at;
+
+                    const updated = document.createElement("small");
+                    updated.textContent =
+                        "Last updated: " + (note.updated_at || note.created_at);
+
+                    div.appendChild(heading);
+                    div.appendChild(content);
+                    div.appendChild(date);
+                    div.appendChild(updated);
+
+                    if (note.reminder_at) {
+                        const reminder = document.createElement("small");
+                        reminder.className = "reminder";
+                        reminder.textContent =
+                            "⏰ Revision reminder: " + note.reminder_at;
+                        div.appendChild(reminder);
+                    }
+
+                    const history = document.createElement("details");
+                    history.className = "history";
+
+                    const summary = document.createElement("summary");
+                    summary.textContent = "📅 Revision History";
+
+                    const historyText = document.createElement("p");
+                    historyText.textContent =
+                        "Created on: " + note.created_at +
+                        " | Last updated on: " +
+                        (note.updated_at || note.created_at);
+
+                    history.appendChild(summary);
+                    history.appendChild(historyText);
+                    div.appendChild(history);
+
+                    const completeLabel = document.createElement("label");
+                    const completeCheckbox = document.createElement("input");
+                    completeCheckbox.type = "checkbox";
+                    completeCheckbox.checked = note.is_completed === 1;
+                    completeCheckbox.onchange = () =>
+                        toggleComplete(note);
+
+                    completeLabel.appendChild(completeCheckbox);
+                    completeLabel.appendChild(
+                        document.createTextNode(" Mark as completed")
+                    );
+
+                    div.appendChild(completeLabel);
+
+                    const actions = document.createElement("div");
+                    actions.className = "note-actions";
+
+                    const favoriteButton = document.createElement("button");
+                    favoriteButton.textContent =
+                        note.is_favorite === 1
+                            ? "⭐ Favourite"
+                            : "☆ Add Favourite";
+                    favoriteButton.className = "fav-btn";
+                    favoriteButton.onclick = () => toggleFavorite(note);
+
+                    const pinButton = document.createElement("button");
+                    pinButton.textContent =
+                        note.is_pinned === 1 ? "Unpin 📌" : "Pin 📌";
+                    pinButton.className = "pin-btn";
+                    pinButton.onclick = () => togglePin(note);
+
+                    const editButton = document.createElement("button");
+                    editButton.textContent = "Edit";
+                    editButton.className = "edit-btn";
+                    editButton.onclick = () => editNote(note);
+
+                    const deleteButton = document.createElement("button");
+                    deleteButton.textContent = "Delete";
+                    deleteButton.className = "delete-btn";
+                    deleteButton.onclick = () => deleteNote(note.id);
+
+                    actions.appendChild(favoriteButton);
+                    actions.appendChild(pinButton);
+                    actions.appendChild(editButton);
+                    actions.appendChild(deleteButton);
+
+                    div.appendChild(actions);
+                    notesList.appendChild(div);
+                });
+
+            } catch (error) {
+                document.getElementById("notesList").textContent =
+                    "Unable to load notes. Please refresh the page.";
+            }
+        }
+
+
+        // Dashboard Counts
+
+        function updateDashboard(notes) {
+            document.getElementById("totalNotes").textContent =
+                notes.length;
+
+            document.getElementById("dbmsNotes").textContent =
+                notes.filter(n => n.subject === "DBMS").length;
+
+            document.getElementById("pythonNotes").textContent =
+                notes.filter(n => n.subject === "Python").length;
+
+            document.getElementById("mathNotes").textContent =
+                notes.filter(n => n.subject === "Mathematics").length;
+
+            document.getElementById("dcNotes").textContent =
+                notes.filter(n => n.subject === "Digital Communication").length;
+
+            document.getElementById("favNotes").textContent =
+                notes.filter(n => n.is_favorite === 1).length;
+        }
+
+
+        // Subject-wise Progress
+
+        function updateProgress(notes) {
+            const progressList = document.getElementById("progressList");
+            progressList.innerHTML = "";
+
+            subjects.forEach(subject => {
+                const subjectNotes = notes.filter(
+                    note => (note.subject || "Other") === subject
+                );
+
+                const completed = subjectNotes.filter(
+                    note => note.is_completed === 1
+                ).length;
+
+                const total = subjectNotes.length;
+
+                const percentage = total > 0
+                    ? Math.round((completed / total) * 100)
+                    : 0;
+
+                const row = document.createElement("div");
+                row.className = "progress-row";
+
+                const label = document.createElement("div");
+                label.className = "progress-label";
+
+                const name = document.createElement("span");
+                name.textContent = subject;
+
+                const count = document.createElement("span");
+                count.textContent =
+                    `${completed}/${total} completed (${percentage}%)`;
+
+                label.appendChild(name);
+                label.appendChild(count);
+
+                const track = document.createElement("div");
+                track.className = "progress-track";
+
+                const fill = document.createElement("div");
+                fill.className = "progress-fill";
+                fill.style.width = percentage + "%";
+
+                track.appendChild(fill);
+                row.appendChild(label);
+                row.appendChild(track);
+
+                progressList.appendChild(row);
+            });
+        }
+
+
+        // Favourite Note
+
+        async function toggleFavorite(note) {
+            const newStatus = note.is_favorite === 1 ? 0 : 1;
+
+            const response = await fetch(`/notes/${note.id}/favorite`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    is_favorite: newStatus
+                })
+            });
+
+            const result = await response.json();
+
+            document.getElementById("message").textContent =
+                result.message || result.error;
+
+            if (response.ok) loadNotes();
+        }
+
+
+        // Pin and Unpin Note
+
+        async function togglePin(note) {
+            const newStatus = note.is_pinned === 1 ? 0 : 1;
+
+            const response = await fetch(`/notes/${note.id}/pin`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    is_pinned: newStatus
+                })
+            });
+
+            const result = await response.json();
+
+            document.getElementById("message").textContent =
+                result.message || result.error;
+
+            if (response.ok) loadNotes();
+        }
+
+
+        // Mark Note as Completed
+
+        async function toggleComplete(note) {
+            const newStatus = note.is_completed === 1 ? 0 : 1;
+
+            const response = await fetch(`/notes/${note.id}/complete`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    is_completed: newStatus
+                })
+            });
+
+            const result = await response.json();
+
+            document.getElementById("message").textContent =
+                result.message || result.error;
+
+            if (response.ok) loadNotes();
+        }
+
+
+        // Edit Note
+
+        function editNote(note) {
+            editingId = note.id;
+
+            document.getElementById("noteInput").value = note.text;
+            document.getElementById("subject").value =
+                note.subject || "Other";
+
+            document.getElementById("reminderInput").value =
+                note.reminder_at ? note.reminder_at.replace(" ", "T") : "";
+
+            document.getElementById("wordCount").textContent =
+                note.text.trim() ? note.text.trim().split(/\s+/).length : 0;
+
+            document.getElementById("saveButton").textContent =
+                "Update Note";
+
+            document.getElementById("cancelButton").hidden = false;
+
+            document.getElementById("message").textContent =
+                "Edit your note and click Update Note.";
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+
+        // Cancel Edit
+
+        function cancelEdit() {
+            editingId = null;
+
+            document.getElementById("noteInput").value = "";
+            document.getElementById("reminderInput").value = "";
+            document.getElementById("wordCount").textContent = "0";
+
+            document.getElementById("saveButton").textContent =
+                "Save Note";
+
+            document.getElementById("cancelButton").hidden = true;
+        }
+
+
+        // Delete Note
+
+        async function deleteNote(id) {
+            if (!confirm("Are you sure you want to delete this note?")) {
+                return;
+            }
+
+            const response = await fetch(`/notes/${id}`, {
+                method: "DELETE"
+            });
+
+            const result = await response.json();
+
+            document.getElementById("message").textContent =
+                result.message || result.error;
+
+            if (response.ok) loadNotes();
+        }
+
+
+        // Download Notes as TXT
+
+        async function downloadNotes() {
+            const response = await fetch("/notes");
+            const notes = await response.json();
+
+            if (notes.length === 0) {
+                document.getElementById("message").textContent =
+                    "No notes available to download.";
+                return;
+            }
+
+            let content = "MY SMART REVISION DIARY\n";
+            content += "=======================\n\n";
+
+            notes.forEach((note, index) => {
+                content += `${index + 1}. ${note.subject || "Other"}\n`;
+                content += `Note: ${note.text}\n`;
+                content += `Created: ${note.created_at}\n`;
+                content += `Last updated: ${note.updated_at || note.created_at}\n`;
+                content += `Favourite: ${note.is_favorite ? "Yes" : "No"}\n`;
+                content += `Pinned: ${note.is_pinned ? "Yes" : "No"}\n`;
+                content += `Completed: ${note.is_completed ? "Yes" : "No"}\n`;
+                content += `Reminder: ${note.reminder_at || "Not set"}\n`;
+                content += "-----------------------\n\n";
+            });
+
+            const blob = new Blob([content], {
+                type: "text/plain;charset=utf-8"
+            });
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "My_Revision_Notes.txt";
+            link.click();
+
+            URL.revokeObjectURL(url);
+        }
+
+
+        // Browser Reminder Notifications
+
+        async function checkReminders() {
+            const response = await fetch("/notes");
+            if (!response.ok) return;
+
+            const notes = await response.json();
+            const now = Date.now();
+
+            const dueNotes = notes.filter(note => {
+                if (!note.reminder_at) return false;
+
+                const reminderTime = new Date(
+                    note.reminder_at.replace(" ", "T")
+                ).getTime();
+
+                return reminderTime <= now &&
+                    !notifiedReminders.has(note.id);
+            });
+
+            if (dueNotes.length === 0) return;
+
+            if ("Notification" in window) {
+                if (Notification.permission === "default") {
+                    await Notification.requestPermission();
+                }
+
+                if (Notification.permission === "granted") {
+                    dueNotes.forEach(note => {
+                        new Notification("Revision Reminder ⏰", {
+                            body: "Time to revise: " + note.subject
+                        });
+                    });
+                }
+            }
+
+            dueNotes.forEach(note => notifiedReminders.add(note.id));
+        }
+
+
+        // Start Application
+
+        loadNotes();
+
+        if ("Notification" in window &&
+            Notification.permission === "default") {
+            Notification.requestPermission();
+        }
+
+        checkReminders();
+        setInterval(checkReminders, 30000);
+
+    </script>
+
+</body>
+</html>
